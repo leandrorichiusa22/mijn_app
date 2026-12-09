@@ -11,11 +11,15 @@ workflows:
       - name: iOS-projectbestanden aanmaken
         # Maakt de ios/-map aan als die nog niet in je repository staat.
         # Je eigen code in lib/ wordt niet overschreven.
-        # Vervang "be.jouwnaam" eventueel door iets persoonlijks.
         script: |
           if [ ! -d ios ]; then
             flutter create --platforms=ios --org be.jouwnaam .
           fi
+      - name: App-naam instellen
+        # De naam onder het icoon op je beginscherm.
+        script: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Agenda" ios/Runner/Info.plist \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Agenda" ios/Runner/Info.plist
       - name: Packages ophalen
         script: flutter pub get
       - name: App bouwen (zonder ondertekening)
