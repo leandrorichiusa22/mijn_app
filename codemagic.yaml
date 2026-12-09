@@ -1,0 +1,31 @@
+workflows:
+  ios-sideload:
+    name: iOS-build voor Sideloadly
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: iOS-projectbestanden aanmaken
+        # Maakt de ios/-map aan als die nog niet in je repository staat.
+        # Je eigen code in lib/ wordt niet overschreven.
+        # Vervang "be.jouwnaam" eventueel door iets persoonlijks.
+        script: |
+          if [ ! -d ios ]; then
+            flutter create --platforms=ios --org be.jouwnaam .
+          fi
+      - name: Packages ophalen
+        script: flutter pub get
+      - name: App bouwen (zonder ondertekening)
+        script: flutter build ios --release --no-codesign
+      - name: IPA-bestand maken
+        script: |
+          cd build/ios/iphoneos
+          rm -rf Payload
+          mkdir Payload
+          cp -R Runner.app Payload/
+          zip -qr "$CM_BUILD_DIR/MijnApp.ipa" Payload
+    artifacts:
+      - MijnApp.ipa
